@@ -5,11 +5,12 @@ from groq import Groq
 app = FastAPI()
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 MY_KEY = os.getenv("HEDRA_API_KEY")
+print(f"MY_KEY loaded: {bool(MY_KEY)}")
 @app.get("/")
 def home():
     return {"status":"OmniaForge live - auth ready"}
 @app.post("/generate")
-def generate(prompt: str = "hello", x_api_key: str = Header(None)):
+def generate(prompt: str = "hello", x_api_key: str = Header(None, alias="x-api-key")):
     if x_api_key != MY_KEY:
         raise HTTPException(status_code=401, detail="Invalid API Key")
     client = Groq(api_key=os.getenv("GROQ_API_KEY"))
